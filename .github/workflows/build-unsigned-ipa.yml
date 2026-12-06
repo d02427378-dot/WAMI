@@ -1,0 +1,68 @@
+name: Build WAMI Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Install Expo native modules
+        run: npx expo install expo-location expo-task-manager expo-speech expo-haptics expo-constants react-native-webview @react-native-async-storage/async-storage
+
+      - name: Generate native iOS project
+        run: npx expo prebuild --platform ios --no-install --clean
+
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -workspace ios/WAMI.xcworkspace \
+            -scheme WAMI \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/WAMI.app"
+          test -d "$APP_PATH" || { echo "WAMI.app was not generated"; exit 1; }
+          rm -rf dist
+          mkdir -p dist/Payload
+          cp -R "$APP_PATH" dist/Payload/
+          cd dist
+          zip -qr WAMI-unsigned.ipa Payload
+          ls -lh WAMI-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAMI-unsigned-IPA
+          path: dist/WAMI-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
