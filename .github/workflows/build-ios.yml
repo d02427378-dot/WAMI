@@ -16,21 +16,35 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Check project files
+        run: |
+          test -f package.json || { echo "WAMI source files are missing from the repository."; exit 1; }
+          test -f app.json || { echo "app.json is missing."; exit 1; }
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Install Expo native modules used by WAMI
+        run: npx expo install expo-location expo-task-manager expo-speech expo-haptics expo-constants react-native-webview @react-native-async-storage/async-storage
 
       - name: Install EAS CLI
         run: npm install --global eas-cli
 
-      - name: Build signed iOS app with EAS
+      - name: Build signed iOS IPA
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: eas build --platform ios --profile production --non-interactive --wait
 
-      - name: Explain missing Expo token
-        if: failure()
-        run: |
-          echo "Check that EXPO_TOKEN is configured in GitHub Actions secrets."
-          echo "Also ensure the Expo project has valid iOS signing credentials.";
+      - name: Download IPA
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: eas build:download --platform ios --latest --output ./WAMI.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAMI-iOS-IPA
+          path: WAMI.ipa
+          if-no-files-found: error
+          retention-days: 7
