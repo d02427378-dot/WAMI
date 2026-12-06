@@ -1,0 +1,23 @@
+{
+  "name": "wami",
+  "version": "2.0.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "start:clear": "expo start -c",
+    "doctor": "npx expo-doctor",
+    "check": "npx expo install --check",
+    "build:preview": "eas build --platform ios --profile preview",
+    "build:production": "eas build --platform ios --profile production",
+    "submit:ios": "eas submit --platform ios"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "expo": "~58.1.1",
+    "expo-location": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "react": "19.3.0",
+    "react-native": "0.88.1"
+  }
+}

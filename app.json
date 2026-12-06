@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "WAMI",
+    "slug": "wami",
+    "version": "2.0.0",
+    "scheme": "wami",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.velmostudios.wami",
+      "buildNumber": "2",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "WAMI utilise votre position pour afficher votre position sur la carte, calculer un itinÃƒÂ©raire indicatif et mesurer vos trajets.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "WAMI utilise votre position pendant un trajet activement dÃƒÂ©marrÃƒÂ© afin de continuer ÃƒÂ  mesurer la distance lorsque lÃ¢â‚¬â„¢application passe en arriÃƒÂ¨re-plan.",
+        "UIBackgroundModes": [
+          "location"
+        ]
+      }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "WAMI a besoin de votre position pour la carte, les trajets et la navigation.",
+          "locationAlwaysAndWhenInUsePermission": "WAMI suit uniquement le trajet que vous avez dÃƒÂ©marrÃƒÂ©, y compris lorsque lÃ¢â‚¬â„¢application passe en arriÃƒÂ¨re-plan.",
+          "isIosBackgroundLocationEnabled": true
+        }
+      ]
+    ],
+    "extra": {
+      "supabaseUrl": "",
+      "supabaseAnonKey": "",
+      "mapTileUrl": "",
+      "eas": {
+        "projectId": "f8778613-2c6d-48e8-a0cd-b93e30a144cf"
+      }
+    }
+  }
+}
