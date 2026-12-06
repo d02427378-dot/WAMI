@@ -1,0 +1,36 @@
+name: Build WAMI iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install EAS CLI
+        run: npm install --global eas-cli
+
+      - name: Build signed iOS app with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: eas build --platform ios --profile production --non-interactive --wait
+
+      - name: Explain missing Expo token
+        if: failure()
+        run: |
+          echo "Check that EXPO_TOKEN is configured in GitHub Actions secrets."
+          echo "Also ensure the Expo project has valid iOS signing credentials.";
